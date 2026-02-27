@@ -1,0 +1,174 @@
+<div class="px-4 sm:px-6 lg:px-8">
+  <!-- Хлебные крошки (если в проекте) -->
+  <% if @project %>
+    <div class="mb-4">
+      <%= link_to project_path(@project), class: "inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-700" do %>
+        <svg class="mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M7.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+        </svg>
+        <%= @project.title %>
+      <% end %>
+      <span class="mx-2 text-gray-400">/</span>
+      <span class="text-sm text-gray-900">Тикеты</span>
+    </div>
+  <% end %>
+
+  <!-- Заголовок + кнопка -->
+  <div class="sm:flex sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">
+        <%= @project ? "Тикеты проекта" : "Все тикеты" %>
+      </h1>
+      <p class="mt-1 text-sm text-gray-500">
+        <%= @project ? @project.title : "Обзор задач по всем проектам" %>
+      </p>
+    </div>
+    
+    <% if @project %>
+      <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none sm:flex sm:space-x-3">
+        <!-- Кнопка Kanban -->
+        <%= link_to kanban_project_tickets_path(@project), 
+            class: "inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" do %>
+          <svg class="-ml-1 mr-2 h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          Kanban
+        <% end %>
+
+        <!-- Кнопка New Ticket -->
+        <%= link_to new_project_ticket_path(@project), 
+            class: "inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" do %>
+          <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+          </svg>
+          Новый тикет
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Переключатель вида (если в проекте) -->
+  <% if @project %>
+    <div class="mt-4 flex space-x-2">
+      <span class="px-3 py-1.5 text-sm font-medium rounded-md border bg-indigo-50 border-indigo-200 text-indigo-700">
+        📋 Список
+      </span>
+      <%= link_to kanban_project_tickets_path(@project), 
+          class: "px-3 py-1.5 text-sm font-medium rounded-md border bg-white border-gray-300 text-gray-600 hover:bg-gray-50" do %>
+        🗂 Kanban
+      <% end %>
+    </div>
+  <% end %>
+
+  <!-- Таблица тикетов -->
+  <div class="mt-8 flow-root">
+    <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+      <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+        <% if @tickets.any? %>
+          <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+            <table class="min-w-full divide-y divide-gray-300">
+              <thead class="bg-gray-50">
+                <tr>
+                  <% unless @project %>
+                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">Проект</th>
+                  <% end %>
+                  <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Название</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Статус</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Приоритет</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Исполнитель</th>
+                  <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                    <span class="sr-only">Действия</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 bg-white">
+                <% @tickets.each do |ticket| %>
+                  <tr class="hover:bg-gray-50 transition-colors">
+                    <% unless @project %>
+                      <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        <%= link_to ticket.project.title, project_path(ticket.project), class: "text-indigo-600 hover:text-indigo-900" %>
+                      </td>
+                    <% end %>
+                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
+                      <div class="font-medium text-gray-900">
+                        <%= link_to ticket.title, project_ticket_path(ticket.project, ticket), class: "hover:text-indigo-600" %>
+                      </div>
+                      <div class="mt-1 text-gray-500 line-clamp-2"><%= ticket.description %></div>
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm">
+                      <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+                        <%= case ticket.status
+                          when 'to_do' then 'bg-gray-100 text-gray-800'
+                          when 'in_progress' then 'bg-yellow-100 text-yellow-800'
+                          when 'done' then 'bg-green-100 text-green-800'
+                          else 'bg-gray-100 text-gray-800'
+                          end %>">
+                        <%= ticket.status_display || ticket.status&.titleize %>
+                      </span>
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm">
+                      <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+                        <%= case ticket.priority
+                          when 'low' then 'bg-blue-100 text-blue-800'
+                          when 'medium' then 'bg-yellow-100 text-yellow-800'
+                          when 'high' then 'bg-red-100 text-red-800'
+                          else 'bg-gray-100 text-gray-800'
+                          end %>">
+                        <%= ticket.priority&.titleize || '—' %>
+                      </span>
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                      <% if ticket.assignee %>
+                        <div class="flex items-center">
+                          <img class="h-8 w-8 rounded-full" src="https://avatars.dicebear.com/api/initials/<%= ticket.assignee.email %>.svg" alt="">
+                          <span class="ml-2"><%= ticket.assignee.email %></span>
+                        </div>
+                      <% else %>
+                        <span class="text-gray-400">Не назначен</span>
+                      <% end %>
+                    </td>
+                    <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                      <%= link_to "Изменить", edit_project_ticket_path(ticket.project, ticket), class: "text-indigo-600 hover:text-indigo-900" %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <div class="text-center py-12">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900">Нет тикетов</h3>
+            <p class="mt-1 text-sm text-gray-500">
+              <%= @project ? "Создайте первую задачу в этом проекте." : "Создайте проект и добавьте задачи." %>
+            </p>
+            <% if @project %>
+              <div class="mt-6">
+                <%= link_to new_project_ticket_path(@project), class: "inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" do %>
+                  <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                  </svg>
+                  Новый тикет
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Кнопка "Назад" (если в проекте) -->
+  <% if @project %>
+    <div class="mt-6">
+      <%= link_to project_path(@project), class: "inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-700" do %>
+        <svg class="mr-1 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M7.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+        </svg>
+        Назад к проекту
+      <% end %>
+    </div>
+  <% end %>
+</div>

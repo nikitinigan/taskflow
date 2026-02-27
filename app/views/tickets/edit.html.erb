@@ -1,0 +1,118 @@
+<div class="px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Хлебные крошки / навигация -->
+  <div class="mb-6">
+    <%= link_to project_path(@project), class: "inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-700" do %>
+      <svg class="mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M7.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+      </svg>
+      <%= @project.title %>
+    <% end %>
+    <span class="mx-2 text-gray-400">/</span>
+    <span class="text-sm text-gray-900">Редактирование тикета</span>
+  </div>
+
+  <div class="max-w-3xl mx-auto">
+    <!-- Заголовок -->
+    <div class="md:flex md:items-center md:justify-between md:space-x-4 pb-6 border-b border-gray-200">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Редактировать тикет</h1>
+        <p class="mt-1 text-sm text-gray-500">Измените параметры тикета и сохраните изменения</p>
+      </div>
+    </div>
+
+    <%= form_with(model: [@project, @ticket], local: true, class: "mt-8 space-y-6") do |form| %>
+      
+      <!-- Блок ошибок -->
+      <% if @ticket.errors.any? %>
+        <div class="rounded-md bg-red-50 p-4 border border-red-200">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-red-800">
+                <%= pluralize(@ticket.errors.count, "ошибка") %> не позволила сохранить изменения:
+              </h3>
+              <div class="mt-2 text-sm text-red-700">
+                <ul class="list-disc pl-5 space-y-1">
+                  <% @ticket.errors.full_messages.each do |msg| %>
+                    <li><%= msg %></li>
+                  <% end %>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Название -->
+      <div>
+        <%= form.label :title, "Название тикета", class: "block text-sm font-medium text-gray-700 mb-2" %>
+        <%= form.text_field :title, 
+            class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-4 py-2", 
+            placeholder: "Введите краткое название задачи" %>
+      </div>
+
+      <!-- Описание -->
+      <div>
+        <%= form.label :description, "Описание", class: "block text-sm font-medium text-gray-700 mb-2" %>
+        <%= form.text_area :description, 
+            rows: 5, 
+            class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-4 py-2", 
+            placeholder: "Детально опишите задачу, шаги воспроизведения, ожидаемый результат..." %>
+      </div>
+
+      <!-- Статус и Приоритет в одну строку -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div>
+          <%= form.label :status, "Статус", class: "block text-sm font-medium text-gray-700 mb-2" %>
+          <%= form.select :status, 
+            options_for_select([
+              ["📋 To Do", "to_do"],
+              ["🔄 In Progress", "in_progress"],
+              ["✅ Done", "done"]
+            ], @ticket.status), 
+            {}, 
+            class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-4 py-2 bg-white" 
+          %>
+        </div>
+
+        <div>
+          <%= form.label :priority, "Приоритет", class: "block text-sm font-medium text-gray-700 mb-2" %>
+          <%= form.select :priority,
+            options_for_select([
+              ["🔵 Low", "low"],
+              ["🟡 Medium", "medium"],
+              ["🔴 High", "high"]
+            ], @ticket.priority),
+            {},
+            class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm border px-4 py-2 bg-white"
+          %>
+        </div>
+      </div>
+
+      <!-- Мета-информация (опционально) -->
+      <div class="rounded-lg bg-gray-50 p-4 text-sm text-gray-600">
+        <div class="flex items-center space-x-4">
+          <span>🆔 #<%= @ticket.id %></span>
+          <span>·</span>
+          <span>Создан: <%= l @ticket.created_at, format: :short rescue @ticket.created_at.strftime("%d.%m.%Y") %></span>
+          <% if @ticket.updated_at != @ticket.created_at %>
+            <span>·</span>
+            <span>Обновлён: <%= l @ticket.updated_at, format: :short rescue @ticket.updated_at.strftime("%d.%m.%Y") %></span>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Кнопки действий -->
+      <div class="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200">
+        <%= link_to "Отмена", project_ticket_path(@project, @ticket), 
+            class: "rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" %>
+        <%= form.submit "Сохранить изменения", 
+            class: "inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>
